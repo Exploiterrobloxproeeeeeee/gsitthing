@@ -1,0 +1,71 @@
+-- LocalScript placed inside StarterPlayer -> StarterPlayerScripts
+-- This script automatically generates the GUI and handles the sitting logic!
+
+local UserInputService = game:GetService("UserInputService")
+local Players = game:GetService("Players")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- 1. CREATE THE GUI OBJECTS VIA CODE
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "SitToggleGui"
+screenGui.ResetOnSpawn = false -- Keeps the GUI on screen even if you die
+screenGui.Parent = playerGui
+
+local toggleButton = Instance.new("TextButton")
+toggleButton.Name = "ToggleButton"
+toggleButton.Size = UDim2.new(0, 150, 0, 50) -- Width 150, Height 50
+toggleButton.Position = UDim2.new(0.05, 0, 0.4, 0) -- Side of the screen
+toggleButton.Text = "G to Sit: ON"
+toggleButton.TextSize = 18
+toggleButton.Font = Enum.Font.SourceSansBold
+toggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleButton.BackgroundColor3 = Color3.fromRGB(0, 170, 0) -- Starts Green
+toggleButton.Parent = screenGui
+
+-- Add rounded corners to make it look clean
+local uiCorner = Instance.new("UICorner")
+uiCorner.CornerRadius = UDim.new(0, 8)
+uiCorner.Parent = toggleButton
+
+
+-- 2. THE TOGGLE & SITTING LOGIC
+local featureEnabled = true
+
+-- Function to handle the button click
+local function onButtonClick()
+	featureEnabled = not featureEnabled -- Toggle the true/false state
+	
+	if featureEnabled then
+		toggleButton.Text = "G to Sit: ON"
+		toggleButton.BackgroundColor3 = Color3.fromRGB(0, 170, 0) -- Green
+	else
+		toggleButton.Text = "G to Sit: OFF"
+		toggleButton.BackgroundColor3 = Color3.fromRGB(170, 0, 0) -- Red
+	end
+end
+
+-- Function to handle the 'G' key press
+local function onKeyPress(input, gameProcessedEvent)
+	if gameProcessedEvent then return end
+	
+	if featureEnabled and input.KeyCode == Enum.KeyCode.G then
+		local character = player.Character
+		if character then
+			local humanoid = character:FindFirstChildOfClass("Humanoid")
+			if humanoid then
+				-- Toggle actual character sitting
+				if humanoid.Sit then
+					humanoid.Sit = false
+				else
+					humanoid.Sit = true
+				end
+			end
+		end
+	end
+end
+
+-- 3. CONNECT EVERYTHING
+toggleButton.MouseButton1Click:Connect(onButtonClick)
+UserInputService.InputBegan:Connect(onKeyPress)
